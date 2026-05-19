@@ -1,0 +1,373 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .section { margin-bottom: 1.5rem; }
+  .section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .row:last-child { margin-bottom: 0; }
+  .label { font-size: 13px; color: var(--color-text-secondary); flex: 1.2; }
+  .val-box { display: flex; align-items: center; gap: 6px; flex: 2; }
+  input[type=number] { width: 56px; padding: 4px 8px; font-size: 13px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); }
+  input[type=text], textarea, select { width: 100%; padding: 6px 10px; font-size: 13px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); font-family: var(--font-sans); }
+  textarea { resize: vertical; min-height: 54px; line-height: 1.5; }
+  .mini-note { font-size: 11px; color: var(--color-text-tertiary); margin-left: 4px; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .metric-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.75rem 1rem; }
+  .metric-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .metric-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500; }
+  .badge-blue { background: #E6F1FB; color: #0C447C; }
+  .badge-green { background: #EAF3DE; color: #27500A; }
+  .badge-amber { background: #FAEEDA; color: #633806; }
+  .badge-purple { background: #EEEDFE; color: #3C3489; }
+  .badge-coral { background: #FAECE7; color: #712B13; }
+  .divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 1.25rem 0; }
+  .contrib-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 8px; align-items: center; font-size: 13px; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .contrib-header { font-size: 11px; color: var(--color-text-secondary); font-weight: 500; }
+  .contrib-row:last-child { border-bottom: none; }
+  .star { color: #EF9F27; font-size: 14px; }
+  .header-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .score-pill { font-size: 13px; font-weight: 500; padding: 4px 14px; border-radius: 999px; }
+  .score-low { background: #FCEBEB; color: #A32D2D; }
+  .score-mid { background: #FAEEDA; color: #633806; }
+  .score-high { background: #EAF3DE; color: #27500A; }
+  .tab-bar { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+  .tab { font-size: 13px; padding: 5px 14px; border-radius: 999px; border: 0.5px solid var(--color-border-secondary); cursor: pointer; background: var(--color-background-primary); color: var(--color-text-secondary); }
+  .tab.active { background: var(--color-background-info); color: var(--color-text-info); border-color: transparent; font-weight: 500; }
+  .hint { font-size: 11px; color: var(--color-text-tertiary); margin-top: 3px; }
+  .collab-block { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.75rem 1rem; margin-top: 8px; }
+  .gen-btn { width: 100%; padding: 10px; font-size: 14px; font-weight: 500; border-radius: var(--border-radius-md); border: none; background: #185FA5; color: #fff; cursor: pointer; margin-top: 1rem; }
+  .gen-btn:hover { background: #0C447C; }
+  .output-box { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem 1.25rem; font-size: 13px; line-height: 1.7; color: var(--color-text-primary); white-space: pre-wrap; margin-top: 1rem; border: 0.5px solid var(--color-border-tertiary); display: none; }
+</style>
+
+<h2 class="sr-only">Daily Sales Report (DSR) format builder — fill in your team's activity and generate a structured report</h2>
+
+<div style="padding: 1rem 0;">
+
+<div class="header-bar">
+  <div>
+    <div style="font-size: 18px; font-weight: 500; color: var(--color-text-primary);">Daily Sales Report (DSR)</div>
+    <div style="font-size: 13px; color: var(--color-text-secondary); margin-top: 3px;">New format — structured, honest, accountable</div>
+  </div>
+  <div>
+    <div class="tab-bar" style="margin-bottom: 0;">
+      <div class="tab active" onclick="switchTab('salesperson')">Salesperson view</div>
+      <div class="tab" onclick="switchTab('manager')">Manager view</div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-salesperson">
+
+<div class="section">
+  <div class="section-title"><i class="ti ti-target" aria-hidden="true"></i> Section 1 — Bidding activity</div>
+  <div class="card">
+    <div class="row">
+      <span class="label">Bids placed today</span>
+      <div class="val-box"><input type="number" id="bids" value="0" min="0"> <span class="mini-note">proposals sent</span></div>
+    </div>
+    <div class="row">
+      <span class="label">Avg. bid value (₹ or $)</span>
+      <div class="val-box"><input type="number" id="bid_val" value="0" min="0"> <span class="mini-note">per proposal</span></div>
+    </div>
+    <div class="row">
+      <span class="label">Niche / category</span>
+      <div class="val-box"><input type="text" id="bid_niche" placeholder="e.g. React, Laravel, SEO…" style="width: 200px;"></div>
+    </div>
+    <div class="row" style="align-items: flex-start; margin-top: 4px;">
+      <span class="label" style="padding-top: 4px;">Strongest bid link/title</span>
+      <div class="val-box" style="flex-direction: column; align-items: flex-start;">
+        <input type="text" id="top_bid" placeholder="Job title or short URL">
+        <span class="hint">The bid you're most confident about today</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title"><i class="ti ti-mail-forward" aria-hidden="true"></i> Section 2 — Lead replies</div>
+  <div class="card">
+    <div class="contrib-row contrib-header" style="padding-bottom: 4px;">
+      <span>Lead type</span><span style="text-align:center">Count</span><span style="text-align:center">Avg. reply time</span><span style="text-align:center">Moved to call?</span>
+    </div>
+    <div class="contrib-row">
+      <span>Replies from bids</span>
+      <span style="text-align:center"><input type="number" id="r_bids" value="0" min="0" style="width:48px;text-align:center"></span>
+      <span style="text-align:center"><input type="text" id="rt_bids" value="" placeholder="e.g. 2h" style="width:64px;text-align:center"></span>
+      <span style="text-align:center"><input type="number" id="call_bids" value="0" min="0" style="width:48px;text-align:center"></span>
+    </div>
+    <div class="contrib-row">
+      <span>Direct leads</span>
+      <span style="text-align:center"><input type="number" id="r_direct" value="0" min="0" style="width:48px;text-align:center"></span>
+      <span style="text-align:center"><input type="text" id="rt_direct" value="" placeholder="e.g. 1h" style="width:64px;text-align:center"></span>
+      <span style="text-align:center"><input type="number" id="call_direct" value="0" min="0" style="width:48px;text-align:center"></span>
+    </div>
+    <div class="contrib-row">
+      <span>Invites</span>
+      <span style="text-align:center"><input type="number" id="r_inv" value="0" min="0" style="width:48px;text-align:center"></span>
+      <span style="text-align:center"><input type="text" id="rt_inv" value="" placeholder="e.g. 30m" style="width:64px;text-align:center"></span>
+      <span style="text-align:center"><input type="number" id="call_inv" value="0" min="0" style="width:48px;text-align:center"></span>
+    </div>
+    <div class="contrib-row">
+      <span>Follow-ups sent</span>
+      <span style="text-align:center"><input type="number" id="r_fu" value="0" min="0" style="width:48px;text-align:center"></span>
+      <span style="text-align:center">—</span>
+      <span style="text-align:center"><input type="number" id="call_fu" value="0" min="0" style="width:48px;text-align:center"></span>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title"><i class="ti ti-phone-call" aria-hidden="true"></i> Section 3 — Calls today</div>
+  <div class="card">
+    <div class="row">
+      <span class="label">Total client calls</span>
+      <div class="val-box"><input type="number" id="calls_total" value="0" min="0"></div>
+    </div>
+    <div class="row" style="align-items: flex-start;">
+      <span class="label" style="padding-top: 4px;">Call outcomes</span>
+      <div class="val-box" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+        <div style="display:flex; gap:8px; flex-wrap: wrap;">
+          <label style="font-size:12px; display:flex; gap:4px; align-items:center;"><input type="number" id="call_closed" value="0" min="0" style="width:42px;"> closed/won</label>
+          <label style="font-size:12px; display:flex; gap:4px; align-items:center;"><input type="number" id="call_next" value="0" min="0" style="width:42px;"> follow-up needed</label>
+          <label style="font-size:12px; display:flex; gap:4px; align-items:center;"><input type="number" id="call_lost" value="0" min="0" style="width:42px;"> not interested</label>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="align-items: flex-start;">
+      <span class="label" style="padding-top:4px;">My role on calls</span>
+      <div class="val-box" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+        <div style="display:flex; gap:8px; flex-wrap: wrap;">
+          <label style="font-size:12px; display:flex; gap:4px; align-items:center;"><input type="checkbox" id="role_led"> Led the call</label>
+          <label style="font-size:12px; display:flex; gap:4px; align-items:center;"><input type="checkbox" id="role_prop"> Prepared proposal</label>
+          <label style="font-size:12px; display:flex; gap:4px; align-items:center;"><input type="checkbox" id="role_followed"> Only followed up</label>
+          <label style="font-size:12px; display:flex; gap:4px; align-items:center;"><input type="checkbox" id="role_closed"> Closed the deal</label>
+        </div>
+        <span class="hint">Be honest — this helps team attribution, not just credit</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title"><i class="ti ti-users" aria-hidden="true"></i> Section 4 — Collaboration (if any closing today)</div>
+  <div class="card">
+    <div class="row">
+      <span class="label">Closed in collaboration?</span>
+      <div class="val-box">
+        <select id="collab_yn" onchange="toggleCollab()">
+          <option value="no">No — solo close</option>
+          <option value="yes">Yes — with team</option>
+        </select>
+      </div>
+    </div>
+    <div id="collab_detail" style="display:none; margin-top: 10px;">
+      <div class="collab-block">
+        <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px; font-weight: 500;">Contribution breakdown (your honest input):</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div>
+            <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px;">My contribution</div>
+            <select id="my_contrib" style="font-size: 13px; padding: 5px 8px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); width: 100%;">
+              <option>Initial outreach / bid</option>
+              <option>Proposal writing</option>
+              <option>Lead nurturing</option>
+              <option>Discovery call</option>
+              <option>Closing call</option>
+              <option>Follow-up only</option>
+              <option>None (observing)</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px;">Partner's contribution</div>
+            <select id="partner_contrib" style="font-size: 13px; padding: 5px 8px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); width: 100%;">
+              <option>Closing call</option>
+              <option>Initial outreach / bid</option>
+              <option>Proposal writing</option>
+              <option>Lead nurturing</option>
+              <option>Discovery call</option>
+              <option>Follow-up only</option>
+              <option>None (observing)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top: 8px;">
+          <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px;">One-line context (optional)</div>
+          <input type="text" id="collab_note" placeholder="e.g. I pitched, Rahul handled pricing negotiation">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title"><i class="ti ti-chart-bar" aria-hidden="true"></i> Section 5 — Monthly scoreboard</div>
+  <div class="card">
+    <div class="row">
+      <span class="label">My solo hirings this month</span>
+      <div class="val-box"><input type="number" id="solo_month" value="0" min="0"></div>
+    </div>
+    <div class="row">
+      <span class="label">Collab hirings (shared)</span>
+      <div class="val-box"><input type="number" id="collab_month" value="0" min="0"></div>
+    </div>
+    <div class="row">
+      <span class="label">Leads still warm / in pipeline</span>
+      <div class="val-box"><input type="number" id="pipeline" value="0" min="0"></div>
+    </div>
+    <div class="row">
+      <span class="label">Blocked / needs manager help</span>
+      <div class="val-box" style="flex: 2; flex-direction: column; align-items: flex-start;">
+        <textarea id="blockers" placeholder="Any lead stuck? Client went silent? Mention it here…" style="margin-top: 2px;"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="gen-btn" onclick="generateReport()"><i class="ti ti-file-text" aria-hidden="true" style="margin-right: 6px;"></i>Generate my DSR</button>
+<div class="output-box" id="dsr-output"></div>
+
+</div>
+
+<div id="tab-manager" style="display:none;">
+  <div style="font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.25rem;">What you see when both DSRs come in — at a glance.</div>
+
+  <div class="metric-grid" style="margin-bottom: 1.25rem;">
+    <div class="metric-card"><div class="metric-label">Total bids today</div><div class="metric-val">12</div></div>
+    <div class="metric-card"><div class="metric-label">Leads replied</div><div class="metric-val">09</div></div>
+    <div class="metric-card"><div class="metric-label">Calls held</div><div class="metric-val">03</div></div>
+    <div class="metric-card"><div class="metric-label">Contracts won</div><div class="metric-val">01</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><i class="ti ti-layout-columns" aria-hidden="true"></i> Side-by-side comparison</div>
+    <div class="card" style="overflow-x: auto;">
+      <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="text-align: left; padding: 6px 8px; font-weight: 500; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary);">Metric</th>
+            <th style="text-align: center; padding: 6px 8px; font-weight: 500; color: var(--color-text-info); border-bottom: 0.5px solid var(--color-border-tertiary);">Salesperson A</th>
+            <th style="text-align: center; padding: 6px 8px; font-weight: 500; color: var(--color-text-success); border-bottom: 0.5px solid var(--color-border-tertiary);">Salesperson B</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding: 7px 8px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary);">Bids placed</td><td style="text-align:center; padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary);">07</td><td style="text-align:center; padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary);">05</td></tr>
+          <tr><td style="padding: 7px 8px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary);">Replies (bids + direct + invites)</td><td style="text-align:center; padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary);">04</td><td style="text-align:center; padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary);">05</td></tr>
+          <tr><td style="padding: 7px 8px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary);">Follow-ups sent</td><td style="text-align:center; padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary);">02</td><td style="text-align:center; padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary);">03</td></tr>
+          <tr><td style="padding: 7px 8px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary);">Calls held</td><td style="text-align:center; padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary);">02</td><td style="text-align:center; padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary);">01</td></tr>
+          <tr><td style="padding: 7px 8px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary);">Leads moved to call</td><td style="text-align:center; padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary);">01</td><td style="text-align:center; padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary);">02</td></tr>
+          <tr><td style="padding: 7px 8px; color: var(--color-text-secondary);">Solo hirings (month)</td><td style="text-align:center; padding: 7px 8px; font-weight: 500;">01</td><td style="text-align:center; padding: 7px 8px; font-weight: 500;">01</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><i class="ti ti-users" aria-hidden="true"></i> Collaboration attribution (today's close)</div>
+    <div class="card">
+      <div style="font-size: 13px; font-weight: 500; margin-bottom: 10px;">Project: E-commerce redesign — ₹85,000</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div style="background: var(--color-background-info); border-radius: var(--border-radius-md); padding: 10px 14px;">
+          <div style="font-size: 12px; color: var(--color-text-info); font-weight: 500; margin-bottom: 4px;">Salesperson A</div>
+          <div style="font-size: 13px; color: var(--color-text-primary);">Initial outreach + bid</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 3px;">Proposal writing</div>
+        </div>
+        <div style="background: var(--color-background-success); border-radius: var(--border-radius-md); padding: 10px 14px;">
+          <div style="font-size: 12px; color: var(--color-text-success); font-weight: 500; margin-bottom: 4px;">Salesperson B</div>
+          <div style="font-size: 13px; color: var(--color-text-primary);">Closing call</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 3px;">Lead nurturing</div>
+        </div>
+      </div>
+      <div style="margin-top: 10px; font-size: 12px; color: var(--color-text-secondary); background: var(--color-background-secondary); padding: 8px 12px; border-radius: var(--border-radius-md);">
+        <i class="ti ti-info-circle" aria-hidden="true" style="margin-right: 4px;"></i>A pitched and wrote the proposal; B handled pricing negotiation on the call
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><i class="ti ti-alert-circle" aria-hidden="true"></i> Blockers flagged</div>
+    <div class="card">
+      <div style="font-size: 13px; color: var(--color-text-secondary); font-style: italic;">No blockers reported today.</div>
+    </div>
+  </div>
+
+  <button class="gen-btn" style="background: #3C3489;" onclick="sendPrompt('Help me write a message to my sales team introducing the new DSR format — make it motivating, not micromanagement')">
+    <i class="ti ti-message" aria-hidden="true" style="margin-right: 6px;"></i>Generate team intro message ↗
+  </button>
+</div>
+
+</div>
+
+<script>
+function switchTab(tab) {
+  document.getElementById('tab-salesperson').style.display = tab === 'salesperson' ? '' : 'none';
+  document.getElementById('tab-manager').style.display = tab === 'manager' ? '' : 'none';
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && tab === 'salesperson') || (i === 1 && tab === 'manager'));
+  });
+}
+
+function toggleCollab() {
+  const yn = document.getElementById('collab_yn').value;
+  document.getElementById('collab_detail').style.display = yn === 'yes' ? '' : 'none';
+}
+
+function v(id) { return document.getElementById(id)?.value || '0'; }
+function cb(id) { return document.getElementById(id)?.checked; }
+
+function generateReport() {
+  const date = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const totalReplies = parseInt(v('r_bids')) + parseInt(v('r_direct')) + parseInt(v('r_inv'));
+  const totalCalls = parseInt(v('calls_total'));
+  const collab = document.getElementById('collab_yn').value === 'yes';
+  const roles = [];
+  if (cb('role_led')) roles.push('Led calls');
+  if (cb('role_prop')) roles.push('Prepared proposals');
+  if (cb('role_followed')) roles.push('Follow-up replies');
+  if (cb('role_closed')) roles.push('Closed deal');
+
+  let report = `📋 DSR — ${date}\n`;
+  report += `${'─'.repeat(34)}\n\n`;
+  report += `🎯 BIDDING\n`;
+  report += `  Bids placed     : ${v('bids')}\n`;
+  report += `  Avg. bid value  : ${v('bid_val')}\n`;
+  report += `  Niche           : ${v('bid_niche') || '—'}\n`;
+  report += `  Top bid today   : ${v('top_bid') || '—'}\n\n`;
+
+  report += `📨 LEAD REPLIES\n`;
+  report += `  From bids       : ${v('r_bids')}  (reply time: ${v('rt_bids') || '—'}, moved to call: ${v('call_bids')})\n`;
+  report += `  Direct leads    : ${v('r_direct')}  (reply time: ${v('rt_direct') || '—'}, moved to call: ${v('call_direct')})\n`;
+  report += `  Invites         : ${v('r_inv')}  (reply time: ${v('rt_inv') || '—'}, moved to call: ${v('call_inv')})\n`;
+  report += `  Follow-ups sent : ${v('r_fu')}  (moved to call: ${v('call_fu')})\n`;
+  report += `  Total replies   : ${totalReplies}\n\n`;
+
+  report += `📞 CALLS\n`;
+  report += `  Total calls     : ${v('calls_total')}\n`;
+  report += `  Closed/won      : ${v('call_closed')}\n`;
+  report += `  Follow-up req.  : ${v('call_next')}\n`;
+  report += `  Not interested  : ${v('call_lost')}\n`;
+  report += `  My role         : ${roles.length ? roles.join(', ') : '—'}\n\n`;
+
+  if (collab) {
+    report += `🤝 COLLABORATION\n`;
+    report += `  My contribution     : ${v('my_contrib')}\n`;
+    report += `  Partner's role      : ${v('partner_contrib')}\n`;
+    report += `  Context             : ${v('collab_note') || '—'}\n\n`;
+  }
+
+  report += `📊 MONTHLY SCOREBOARD\n`;
+  report += `  Solo hirings    : ${v('solo_month')}\n`;
+  report += `  Collab hirings  : ${v('collab_month')}\n`;
+  report += `  Pipeline (warm) : ${v('pipeline')}\n\n`;
+
+  const blockers = document.getElementById('blockers').value.trim();
+  report += `🚧 BLOCKERS / HELP NEEDED\n`;
+  report += `  ${blockers || 'None today'}\n`;
+
+  const out = document.getElementById('dsr-output');
+  out.style.display = 'block';
+  out.textContent = report;
+}
+</script>
